@@ -68,6 +68,10 @@ class NextcloudGalerieActivity : SimpleActivity() {
     /** Liste schon einmal geladen (vorher kein "leer"-Hinweis). */
     private var geladen = false
     private var anmeldenOffen = false
+    /** Nextcloud-Zugang wird gerade bei der Anlage geholt. */
+    private var holtZugang = false
+    /** Letzter Fehler beim Holen des Zugangs (Text fuer die Person), null = keiner. */
+    private var zugangFehler: String? = null
     private val auswahl: NcAuswahl? by lazy { NcAuswahl.aus(intent) }
     /** Bei Mehrfachauswahl: gewaehlte Pfade in der Reihenfolge des Tippens. */
     private val gewaehlt = LinkedHashSet<String>()
@@ -84,7 +88,7 @@ class NextcloudGalerieActivity : SimpleActivity() {
             ncList.adapter = Kacheln()
             ncRefresh.setOnRefreshListener { laden() }
             ncLogin.paintFlags = ncLogin.paintFlags or Paint.UNDERLINE_TEXT_FLAG
-            ncLogin.setOnClickListener { startActivity(Intent(this@NextcloudGalerieActivity, AnmeldenActivity::class.java)) }
+            ncLogin.setOnClickListener { verbinden() }
             ncOrtKamera.setOnClickListener { ortWechseln(kameraAnsicht = true) }
             ncOrtOrdner.setOnClickListener { ortWechseln(kameraAnsicht = false) }
             ncWartet.setOnClickListener { wartendeAnstossen() }
@@ -154,7 +158,7 @@ class NextcloudGalerieActivity : SimpleActivity() {
      */
     private fun anmeldungZeigen(): Boolean {
         if (!RosenwegAnmeldung.anmeldungNoetig(this)) {
-            NextcloudZugang.nachholenFallsNoetig(this)
+            if (!RosenwegAnmeldung.geraetDa(this) && Ablage.webDav(this) == null && zugangFehler == null) zugangHolen()
             return false
         }
         if (!anmeldenOffen) {
@@ -168,6 +172,35 @@ class NextcloudGalerieActivity : SimpleActivity() {
             )
         }
         return true
+    }
+
+    /**
+     * Eigenes Handy, angemeldet, aber ohne Nextcloud-Zugang (Stefan 01.12.2026: keine zweite
+     * Anmeldung): den Zugang bei der Anlage holen und danach gleich laden; geht das nicht, steht der
+     * Grund da und der Knopf versucht es nochmals - nicht mehr der alte Login im Browser.
+     */
+    private fun zugangHolen() {
+        if (holtZugang) return
+        holtZugang = true
+        zugangFehler = null
+        anzeigen()
+        NextcloudZugang.nachholenFallsNoetig(this) { fehler ->
+            holtZugang = false
+            zugangFehler = fehler
+            if (isFinishing || isDestroyed) return@nachholenFallsNoetig
+            dav = Ablage.webDav(this)
+            anzeigen()
+            if (dav != null) laden()
+        }
+    }
+
+    /** Knopf unter dem Hinweis: geteiltes Telefon -> Nextcloud-Seite, sonst Anmeldung bzw. Zugang. */
+    private fun verbinden() {
+        when {
+            RosenwegAnmeldung.geraetDa(this) -> startActivity(Intent(this, AnmeldenActivity::class.java))
+            RosenwegAnmeldung.anmeldungNoetig(this) -> anmeldungZeigen()
+            else -> zugangHolen()
+        }
     }
 
     override fun onResume() {
@@ -267,18 +300,22 @@ class NextcloudGalerieActivity : SimpleActivity() {
             ncOrtKamera.alsOrtChip(aktiv = kamera, symbol = org.fossify.commons.R.drawable.ic_camera_vector)
             ncOrtOrdner.alsOrtChip(aktiv = !kamera, symbol = org.fossify.commons.R.drawable.ic_folder_vector)
             ncRefresh.isEnabled = angemeldet
-            ncLogin.beVisibleIf(!angemeldet)
+            ncLogin.beVisibleIf(!angemeldet && !holtZugang)
+            ncLogin.setText(if (zugangFehler != null) R.string.nc_nochmal else R.string.nc_anmelden)
             ncPlaceholder.beVisibleIf(!angemeldet || (geladen && eintraege.isEmpty()))
-            ncPlaceholder.text = getString(
-                when {
-                    !angemeldet -> R.string.nc_nicht_angemeldet
-                    kamera && auswahl == null -> R.string.nc_leer_kamera
-                    kamera -> R.string.nc_leer_kamera_auswahl
-                    else -> R.string.nc_leer
-                }
-            )
+            ncPlaceholder.text = hinweisText(angemeldet)
             ncList.adapter?.notifyDataSetChanged()
         }
+    }
+
+    /** Text des Platzhalters: Verbinden, Fehler beim Zugang, nicht angemeldet oder leer. */
+    private fun hinweisText(angemeldet: Boolean): String = when {
+        holtZugang -> getString(R.string.nc_verbinde)
+        !angemeldet && zugangFehler != null -> getString(R.string.nc_zugang_fehler, zugangFehler)
+        !angemeldet -> getString(R.string.nc_nicht_angemeldet)
+        kamera && auswahl == null -> getString(R.string.nc_leer_kamera)
+        kamera -> getString(R.string.nc_leer_kamera_auswahl)
+        else -> getString(R.string.nc_leer)
     }
 
     private fun laden() {
