@@ -42,6 +42,7 @@ import org.fossify.gallery.extensions.launchAbout
 import org.fossify.gallery.extensions.launchSettings
 import org.fossify.gallery.helpers.alsOrtChip
 import org.fossify.gallery.rosenweg.NcAuswahl
+import org.fossify.gallery.rosenweg.UpdaterBruecke
 import java.util.Locale
 
 /**
@@ -110,8 +111,11 @@ class NextcloudGalerieActivity : SimpleActivity() {
             clear()
             if (auswahl == null) {
                 if (RosenwegAnmeldung.geraetDa(this@NextcloudGalerieActivity)) {
-                    add(0, MENUE_UPDATES, 0, ch.rosenweg4303.updater.R.string.rosenweg_nach_updates_suchen)
-                        .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+                    // Play-Fassung: kein Updater (UpdaterBruecke), dann nur "Über"
+                    if (UpdaterBruecke.VORHANDEN) {
+                        add(0, MENUE_UPDATES, 0, ch.rosenweg4303.cloud.R.string.rosenweg_cloud_nach_updates_suchen)
+                            .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+                    }
                 } else {
                     add(0, MENUE_EINSTELLUNGEN, 0, org.fossify.commons.R.string.settings)
                         .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
@@ -127,7 +131,7 @@ class NextcloudGalerieActivity : SimpleActivity() {
         binding.ncToolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 MENUE_EINSTELLUNGEN -> launchSettings()
-                MENUE_UPDATES -> ch.rosenweg4303.updater.RosenwegUpdater.jetztPruefen(this)
+                MENUE_UPDATES -> UpdaterBruecke.jetztPruefen(this)
                 MENUE_UEBER -> launchAbout()
                 MENUE_FERTIG -> if (gewaehlt.isNotEmpty()) zurueckgeben(gewaehlt.toList())
                 else -> return@setOnMenuItemClickListener false
