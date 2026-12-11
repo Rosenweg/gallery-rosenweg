@@ -2,4 +2,7 @@
 <resources>
     <bool name="show_donate_in_about">false</bool>
     <bool name="is_google_play_build">true</bool>
+    <!-- Rosenweg Play-Fassung: ohne MANAGE_EXTERNAL_STORAGE (AndroidManifest.xml hier), also nicht
+         nach "Zugriff auf alle Dateien" fragen; Loeschen usw. laeuft ueber MediaStore/MANAGE_MEDIA -->
+    <bool name="require_all_files_access">false</bool>
 </resources>

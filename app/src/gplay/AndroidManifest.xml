@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rosenweg Play-Fassung (Flavor gplay, AAB fuer Google Play; Rosenweg/Website android-release.yml,
+     play: true). Der Rosenweg Updater ist ganz weg (app/build.gradle.kts); das Recht hier nochmals
+     entfernen, falls es eine andere Bibliothek mitbringt. docs/play-richtlinien.md -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <!-- "Zugriff auf alle Dateien": Play erlaubt ihn Galerien nicht (nur Dateimanager, Sicherung,
+         Virenschutz usw.). Ohne ihn: versteckte Medien und "Einbezogene Ordner" nicht verfuegbar,
+         Fotos/Videos ueber READ_MEDIA_* (in der Play Console erklaeren), Loeschen ueber MANAGE_MEDIA. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:node="remove" />
+</manifest>

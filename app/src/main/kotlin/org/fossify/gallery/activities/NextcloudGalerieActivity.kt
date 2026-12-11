@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.provider.MediaStore
 import java.io.File
 import android.view.LayoutInflater
+import android.view.Menu
 import android.view.MenuItem
 import android.view.ViewGroup
 import androidx.core.content.FileProvider
@@ -42,6 +43,7 @@ import org.fossify.gallery.extensions.launchAbout
 import org.fossify.gallery.extensions.launchSettings
 import org.fossify.gallery.helpers.alsOrtChip
 import org.fossify.gallery.rosenweg.NcAuswahl
+import org.fossify.gallery.rosenweg.UpdaterBruecke
 import java.util.Locale
 
 /**
@@ -109,31 +111,47 @@ class NextcloudGalerieActivity : SimpleActivity() {
         binding.ncToolbar.menu.apply {
             clear()
             if (auswahl == null) {
-                if (RosenwegAnmeldung.geraetDa(this@NextcloudGalerieActivity)) {
-                    add(0, MENUE_UPDATES, 0, ch.rosenweg4303.updater.R.string.rosenweg_nach_updates_suchen)
-                        .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-                } else {
-                    add(0, MENUE_EINSTELLUNGEN, 0, org.fossify.commons.R.string.settings)
-                        .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-                }
-                add(0, MENUE_UEBER, 1, org.fossify.commons.R.string.about)
-                    .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+                normaleEintraege(this)
             } else if (auswahl?.mehrere == true) {
-                add(0, MENUE_FERTIG, 0, R.string.nc_auswahl_fertig)
-                    .setIcon(org.fossify.commons.R.drawable.ic_check_vector)
-                    .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS or MenuItem.SHOW_AS_ACTION_WITH_TEXT)
+                fertigEintrag(this)
             }
         }
         binding.ncToolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 MENUE_EINSTELLUNGEN -> launchSettings()
-                MENUE_UPDATES -> ch.rosenweg4303.updater.RosenwegUpdater.jetztPruefen(this)
+                MENUE_UPDATES -> UpdaterBruecke.jetztPruefen(this)
                 MENUE_UEBER -> launchAbout()
                 MENUE_FERTIG -> if (gewaehlt.isNotEmpty()) zurueckgeben(gewaehlt.toList())
                 else -> return@setOnMenuItemClickListener false
             }
             true
         }
+    }
+
+    /** Ohne Auswahl: Einstellungen oder (geteiltes Telefon) "Nach Updates suchen", dann Über. */
+    private fun normaleEintraege(menu: Menu) {
+        if (RosenwegAnmeldung.geraetDa(this)) {
+            updatesEintrag(menu)
+        } else {
+            menu.add(0, MENUE_EINSTELLUNGEN, 0, org.fossify.commons.R.string.settings)
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+        }
+        menu.add(0, MENUE_UEBER, 1, org.fossify.commons.R.string.about)
+            .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+    }
+
+    /** Play-Fassung: kein Updater (UpdaterBruecke), dann nur "Über". */
+    private fun updatesEintrag(menu: Menu) {
+        if (!UpdaterBruecke.VORHANDEN) return
+        menu.add(0, MENUE_UPDATES, 0, ch.rosenweg4303.cloud.R.string.rosenweg_cloud_nach_updates_suchen)
+            .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+    }
+
+    /** Mehrfachauswahl: "Fertig" (erst sichtbar, wenn etwas gewaehlt ist, menueZeigen). */
+    private fun fertigEintrag(menu: Menu) {
+        menu.add(0, MENUE_FERTIG, 0, R.string.nc_auswahl_fertig)
+            .setIcon(org.fossify.commons.R.drawable.ic_check_vector)
+            .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS or MenuItem.SHOW_AS_ACTION_WITH_TEXT)
     }
 
     private fun menueZeigen() {
