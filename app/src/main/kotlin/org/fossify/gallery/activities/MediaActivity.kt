@@ -332,14 +332,14 @@ class MediaActivity : SimpleActivity(), MediaOperationsListener {
         }
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
+    override fun onActivityResultReceived(requestCode: Int, resultCode: Int, resultData: Intent?) {
         if (requestCode == REQUEST_EDIT_IMAGE) {
             if (resultCode == RESULT_OK && resultData != null) {
                 mMedia.clear()
                 refreshItems()
             }
         }
-        super.onActivityResult(requestCode, resultCode, resultData)
+        super.onActivityResultReceived(requestCode, resultCode, resultData)
     }
 
     private fun refreshMenuItems() {

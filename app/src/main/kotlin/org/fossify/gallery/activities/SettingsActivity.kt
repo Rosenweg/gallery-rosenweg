@@ -183,8 +183,8 @@ class SettingsActivity : SimpleActivity() {
         ).forEach { it.beGone() }
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
-        super.onActivityResult(requestCode, resultCode, resultData)
+    override fun onActivityResultReceived(requestCode: Int, resultCode: Int, resultData: Intent?) {
+        super.onActivityResultReceived(requestCode, resultCode, resultData)
         if (requestCode == PICK_IMPORT_SOURCE_INTENT && resultCode == Activity.RESULT_OK && resultData != null && resultData.data != null) {
             val inputStream = contentResolver.openInputStream(resultData.data!!)
             parseFile(inputStream)
@@ -852,7 +852,7 @@ class SettingsActivity : SimpleActivity() {
                         addCategory(Intent.CATEGORY_OPENABLE)
 
                         try {
-                            startActivityForResult(this, SELECT_EXPORT_FAVORITES_FILE_INTENT)
+                            launchForResult(this, SELECT_EXPORT_FAVORITES_FILE_INTENT)
                         } catch (e: ActivityNotFoundException) {
                             toast(org.fossify.commons.R.string.system_service_disabled, Toast.LENGTH_LONG)
                         } catch (e: Exception) {
@@ -908,7 +908,7 @@ class SettingsActivity : SimpleActivity() {
                 Intent(Intent.ACTION_GET_CONTENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "text/plain"
-                    startActivityForResult(this, SELECT_IMPORT_FAVORITES_FILE_INTENT)
+                    launchForResult(this, SELECT_IMPORT_FAVORITES_FILE_INTENT)
                 }
             } else {
                 handlePermission(PERMISSION_READ_STORAGE) {
@@ -1053,7 +1053,7 @@ class SettingsActivity : SimpleActivity() {
                 Intent(Intent.ACTION_GET_CONTENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "text/plain"
-                    startActivityForResult(this, PICK_IMPORT_SOURCE_INTENT)
+                    launchForResult(this, PICK_IMPORT_SOURCE_INTENT)
                 }
             } else {
                 handlePermission(PERMISSION_READ_STORAGE) {
