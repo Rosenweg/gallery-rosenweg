@@ -53,7 +53,7 @@ class SetWallpaperActivity : BaseCropActivity() {
             val pickIntent = Intent(applicationContext, MainActivity::class.java)
             pickIntent.action = Intent.ACTION_PICK
             pickIntent.type = "image/*"
-            startActivityForResult(pickIntent, PICK_IMAGE)
+            launchForResult(pickIntent, PICK_IMAGE)
             return
         }
 
@@ -65,7 +65,7 @@ class SetWallpaperActivity : BaseCropActivity() {
         setupTopAppBar(binding.setWallpaperAppbar, NavigationIcon.Arrow)
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
+    override fun onActivityResultReceived(requestCode: Int, resultCode: Int, resultData: Intent?) {
         if (requestCode == PICK_IMAGE) {
             if (resultCode == RESULT_OK && resultData != null) {
                 handleImage(resultData)
@@ -73,7 +73,7 @@ class SetWallpaperActivity : BaseCropActivity() {
                 finish()
             }
         }
-        super.onActivityResult(requestCode, resultCode, resultData)
+        super.onActivityResultReceived(requestCode, resultCode, resultData)
     }
 
     private fun setupOptionsMenu() {

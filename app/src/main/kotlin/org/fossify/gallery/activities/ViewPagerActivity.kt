@@ -386,7 +386,7 @@ class ViewPagerActivity : BaseViewerActivity(), ViewPager.OnPageChangeListener, 
         }
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
+    override fun onActivityResultReceived(requestCode: Int, resultCode: Int, resultData: Intent?) {
         if (requestCode == REQUEST_EDIT_IMAGE && resultCode == Activity.RESULT_OK && resultData != null) {
             mPos = -1
             mPrevHashcode = 0
@@ -400,7 +400,7 @@ class ViewPagerActivity : BaseViewerActivity(), ViewPager.OnPageChangeListener, 
                 goToPrevItem()
             }
         }
-        super.onActivityResult(requestCode, resultCode, resultData)
+        super.onActivityResultReceived(requestCode, resultCode, resultData)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -1459,7 +1459,7 @@ class ViewPagerActivity : BaseViewerActivity(), ViewPager.OnPageChangeListener, 
                 putExtra(SHOW_NEXT_ITEM, binding.viewPager.currentItem != mMediaFiles.lastIndex)
 
                 try {
-                    startActivityForResult(this, REQUEST_VIEW_VIDEO)
+                    launchForResult(this, REQUEST_VIEW_VIDEO)
                 } catch (e: ActivityNotFoundException) {
                     if (!tryGenericMimeType(this, mimeType, newUri)) {
                         toast(org.fossify.commons.R.string.no_app_found)

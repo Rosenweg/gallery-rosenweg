@@ -181,8 +181,7 @@ class NextcloudGalerieActivity : SimpleActivity() {
         }
         if (!anmeldenOffen) {
             anmeldenOffen = true
-            @Suppress("DEPRECATION")
-            startActivityForResult(
+            launchForResult(
                 Intent(this, RosenwegAnmeldeSchirm::class.java)
                     .putExtra(RosenwegAnmeldeSchirm.EXTRA_NEXTCLOUD, true)
                     .putExtra(RosenwegAnmeldeSchirm.EXTRA_ZURUECK_SCHLIESST_APP, auswahl == null),
@@ -540,8 +539,7 @@ class NextcloudGalerieActivity : SimpleActivity() {
                         .setDataAndType(rein, "image/*")
                         .putExtra(MediaStore.EXTRA_OUTPUT, raus)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-                    @Suppress("DEPRECATION")
-                    startActivityForResult(i, BEARBEITEN)
+                    launchForResult(i, BEARBEITEN)
                 }
             } catch (ex: Exception) {
                 runOnUiThread { fehler(ex) }
@@ -549,10 +547,8 @@ class NextcloudGalerieActivity : SimpleActivity() {
         }
     }
 
-    @Deprecated("Activity-Result-API ist hier nicht noetig")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        @Suppress("DEPRECATION")
-        super.onActivityResult(requestCode, resultCode, data)
+    override fun onActivityResultReceived(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResultReceived(requestCode, resultCode, data)
         when (requestCode) {
             ANMELDEN -> anmeldungZurueck()
             BEARBEITEN -> bearbeitetZurueck()
