@@ -98,7 +98,7 @@ class NextcloudGalerieActivity : SimpleActivity() {
         menueAufbauen()
         // wie bisher nur auf dem eigenen Handy (geteilte Telefone: Rosenweg Geraet regelt das)
         if (savedInstanceState == null && auswahl == null && !RosenwegAnmeldung.geraetDa(this)) {
-            ch.rosenweg4303.cloud.Hinweis.beimErstenStart(this, "Deine Fotos und Videos aus der Nextcloud")
+            ch.rosenweg4303.cloud.Hinweis.beimErstenStart(this, "Ihre Fotos und Videos aus der Nextcloud")
             ch.rosenweg4303.cloud.Einstellungen.abgleichen(this) { recreate() }
         }
     }
